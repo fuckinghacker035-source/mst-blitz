@@ -3,16 +3,19 @@ import os
 
 def main():
     name = os.listdir("/input")[0]
-    data = open("/input/" + name, "rb").read()
-    nums = list(map(int, data.split()))
+    nums = list(map(int, open("/input/" + name, "rb").read().split()))
     n, m = nums[0], nums[1]
-    edges = [(nums[i + 2], nums[i], nums[i + 1]) for i in range(2, 2 + 3 * m, 3)]
-    edges.sort()
+    us = nums[2::3]
+    vs = nums[3::3]
+    ws = nums[4::3]
+    order = sorted(range(m), key=ws.__getitem__)
     parent = list(range(n))
-    rank = [0] * n
+    size = [1] * n
     total = 0
     taken = 0
-    for w, u, v in edges:
+    for i in order:
+        u = us[i]
+        v = vs[i]
         if u == v:
             continue
         ru = u
@@ -25,12 +28,11 @@ def main():
             rv = parent[rv]
         if ru == rv:
             continue
-        if rank[ru] < rank[rv]:
+        if size[ru] < size[rv]:
             ru, rv = rv, ru
         parent[rv] = ru
-        if rank[ru] == rank[rv]:
-            rank[ru] += 1
-        total += w
+        size[ru] += size[rv]
+        total += ws[i]
         taken += 1
         if taken == n - 1:
             break
